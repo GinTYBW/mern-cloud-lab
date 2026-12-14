@@ -3,6 +3,8 @@ import { setServers } from 'node:dns'
 import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import authRouter from './routes/auth.js'
 import filesRouter from './routes/files.js'
 import profileRouter from './routes/profile.js'
@@ -22,6 +24,16 @@ app.use(express.json({ limit: '10kb' }))
 app.use('/api/auth', authRouter)
 app.use('/api/files', filesRouter)
 app.use('/api/profile', profileRouter)
+
+const serverDirectory = path.dirname(fileURLToPath(import.meta.url))
+const clientDist = path.resolve(serverDirectory, '..', 'dist')
+app.use(express.static(clientDist))
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api/')) {
+    return res.sendFile(path.join(clientDist, 'index.html'))
+  }
+  return next()
+})
 
 app.use((error, req, res, next) => {
   console.error(error)
