@@ -1,5 +1,4 @@
 import 'dotenv/config'
-import { setServers } from 'node:dns'
 import express from 'express'
 import cors from 'cors'
 import mongoose from 'mongoose'
@@ -42,7 +41,6 @@ app.use((error, req, res, next) => {
 })
 
 try {
-  setServers(['1.1.1.1'])
   await mongoose.connect(process.env.MONGODB_URI)
   app.listen(port, () => console.log(`Auth API listening on http://localhost:${port}`))
 } catch (error) {
