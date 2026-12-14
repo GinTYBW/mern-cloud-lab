@@ -9,8 +9,10 @@ import authRouter from './routes/auth.js'
 import filesRouter from './routes/files.js'
 import profileRouter from './routes/profile.js'
 
-const requiredEnvironment = ['MONGODB_URI', 'JWT_SECRET']
-const missingEnvironment = requiredEnvironment.filter((name) => !process.env[name])
+const requiredEnvironment = ['JWT_SECRET']
+const mongoUri = process.env.MONGODB_STANDARD_URI || process.env.MONGODB_URI
+if (!mongoUri) requiredEnvironment.push('MONGODB_URI')
+const missingEnvironment = requiredEnvironment.filter((name) => name === 'MONGODB_URI' ? !mongoUri : !process.env[name])
 
 if (missingEnvironment.length > 0) {
   throw new Error(`Missing required environment variables: ${missingEnvironment.join(', ')}`)
@@ -42,8 +44,10 @@ app.use((error, req, res, next) => {
 })
 
 try {
-  setServers(['1.1.1.1', '8.8.8.8'])
-  await mongoose.connect(process.env.MONGODB_URI)
+  if (process.env.NODE_ENV !== 'production') {
+    setServers(['1.1.1.1', '8.8.8.8'])
+  }
+  await mongoose.connect(mongoUri)
   app.listen(port, () => console.log(`Auth API listening on http://localhost:${port}`))
 } catch (error) {
   console.error('Could not connect to MongoDB:', error.message)
